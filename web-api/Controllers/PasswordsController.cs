@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using Services;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -10,10 +11,11 @@ namespace web_api.Controllers
     public class PasswordsController : ControllerBase
         
     {
-
+        private readonly IMapper _mapper;
         IUserService passwordservice;
-        public PasswordsController(IUserService userservice)
+        public PasswordsController(IUserService userservice, IMapper mapper)
         {
+            _mapper = mapper;
             this.passwordservice = userservice;
         }
         // GET: api/<PasswordsController>

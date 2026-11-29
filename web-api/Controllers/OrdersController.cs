@@ -1,4 +1,6 @@
-﻿using Entities;
+﻿using AutoMapper;
+using DTO;
+using Entities;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 
@@ -10,9 +12,11 @@ namespace web_api.Controllers
     [ApiController]
     public class OrdersController : ControllerBase
     {
+        private readonly IMapper _mapper;
         IOrderService orderservice;
-        public OrdersController(IOrderService orderservice)
+        public OrdersController(IOrderService orderservice, IMapper mapper)
         {
+            _mapper = mapper;
             this.orderservice = orderservice;
         }
         // GET: api/<OrdersController>
@@ -24,29 +28,32 @@ namespace web_api.Controllers
 
         // GET api/<OrdersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Order>> Get(int id)
+        public async Task<ActionResult<OrderDTOGet>> Get(int id)
         {
             Order order = await orderservice.GetOrderById(id);
             if (order != null)
             {
-                return Ok(order);
+               OrderDTOGet orderdto= _mapper.Map<OrderDTOGet>(order);
+                return Ok(orderdto);
             }
             return NoContent();
         }
 
-        // POST api/<OrdersController>
+        // POST api/<OrdersController>9
         [HttpPost]
-        public async Task<IActionResult> Post([FromBody] Order order)
+        public async Task<IActionResult> Post([FromBody] OrderDTOCreate orderdto)
         {
-            Order neworder = await orderservice.AddOrder(order);
-            if (neworder == null)
+            Order order=_mapper.Map<Order>(orderdto);
+             Order neworder= await orderservice.AddOrder(order);
+            OrderDTOGet orderdtoget= _mapper.Map<OrderDTOGet>(neworder);
+            if (orderdtoget == null)
             {
                 return BadRequest("Invalid order data");
             }
 
 
 
-            return CreatedAtAction(nameof(Get), new { id = neworder.Id }, neworder);
+            return CreatedAtAction(nameof(Get), new { id = orderdtoget.UserId }, orderdtoget);
 
         }
 

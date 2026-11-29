@@ -23,12 +23,13 @@ builder.Services.AddTransient<IOrderRepository, OrderRepository>();
 builder.Services.AddTransient<IOrderService, OrderService>();
 builder.Services.AddOpenApi();
 builder.Host.UseNLog();
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 var app = builder.Build();
 
 
 // Configure the HTTP request pipeline.
 
-if (app.Environment.IsEnvironment("School"))
+if (app.Environment.IsEnvironment("School")|| app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
