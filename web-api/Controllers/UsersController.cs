@@ -53,11 +53,13 @@ namespace web_api.Controllers
 
         // POST api/<UsersController>
         [HttpPost]
+        //Why are FirstName, LastName and Email empty when the user is saved? The request returns 400 for these required fields: check how the mapping from UserDTOGetPost to User works in Mapper.cs
         public async Task<IActionResult> Post([FromBody] UserDTOGetPost user)
         {
             int score = userservice.CheckPassword(user.password);
             if (score < configuration.GetValue<int>("password",3))
                 return BadRequest("הסיסמה חלשה מדי");
+            //In C#, local variables are written in camelCase: userTo
             User UserTo=_mapper.Map<User>(user);
             User newuser= await userservice.AddUser(UserTo);
             if (newuser == null)
@@ -115,6 +117,7 @@ namespace web_api.Controllers
 
         // DELETE api/<UsersController>/5
         [HttpDelete("{id}")]
+        //The assignment asks all functions to use async/await: return Task<IActionResult> and await the service
         public void Delete(int id)
         {
         }
