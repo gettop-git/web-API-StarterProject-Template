@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace Repositories
 {
+    //The assignment asks for no trace of the old data file: Repositories/Data.txt can be removed from the repository
     public class UserRepository : IUserRepository
     {
         MyStorDBContext _context;
