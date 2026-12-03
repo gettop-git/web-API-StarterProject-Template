@@ -21,19 +21,6 @@ namespace Repositories
 
           
 
-             //var query = _context.Products.Where(product =>
-             //           (desc == null ? (true) : (product.Description.Contains(desc)))
-             //           && (name == null ? (true) : (product.ProductName.Contains(name)))
-             //     && ((minPrice == null) ? (true) : (product.Price >= minPrice))
-             //    && ((maxPrice == null) ? (true) : (product.Price <= maxPrice))
-             //    && ((categoriesId.Length == 0) ? (true) : (categoriesId.Contains(product.CategoryId))))
-             //   .OrderBy(product => product.Price).ToListAsync();
-
-            //Console.WriteLine(query.ToQueryString());
-            //List<Product> products = await query.Skip((position - 1) * skip)
-            //  Take(skip).Include(product => product.Category).ToListAsync();
-            //var total = await query.CountAsync();
-            //return (products, total);
             return await _context.Products.Where(product =>
                         (desc == null ? (true) : (product.Description.Contains(desc)))
                         && (name == null ? (true) : (product.ProductName.Contains(name)))
@@ -41,6 +28,11 @@ namespace Repositories
                  && ((maxPrice == null) ? (true) : (product.Price <= maxPrice))
                  && ((categoriesId.Length == 0) ? (true) : (categoriesId.Contains(product.CategoryId))))
                 .OrderBy(product => product.Price).ToListAsync();
+        }
+        public async Task<Product> GetProduct(int id)
+        {
+            Product product = await _context.Products.Include(product => product.Category).Where(p => p.Id == id).FirstOrDefaultAsync();
+            return product;
         }
     }
 }

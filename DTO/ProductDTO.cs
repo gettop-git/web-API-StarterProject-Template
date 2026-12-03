@@ -4,5 +4,5 @@ using System.Text;
 
 namespace DTO
 {
-    public record ProductDTO(string ProductName,decimal price,string CategoryName);
+    public record ProductDTO(int Id, string ProductName, string CategoryName, decimal Price, string Description, string ImageName);
 }

@@ -12,13 +12,17 @@ namespace web_api
     {
         public Mapper() {
            
-            CreateMap<Order, OrderDTOGet>().ReverseMap();
-            CreateMap<Order, OrderDTOCreate>().ReverseMap();
+            CreateMap<Order, OrderDTORequest>().ReverseMap();
+            CreateMap<Order, OrderDTOResponse>().ReverseMap();
             CreateMap<Category, CategoryDTO>().ReverseMap();
-            CreateMap<Product, ProductDTO>().ReverseMap();
-            CreateMap<User, UserDTOGet>().ReverseMap();
-            CreateMap<User, UserDTOGetPost>().ReverseMap();
-            CreateMap<User, UserDTOTo>().ReverseMap();
+            CreateMap<Product, ProductDTO>().ForCtorParam("CategoryName", opt => opt.MapFrom(src => src.Category.CategoryName)).ReverseMap();
+            
+            CreateMap<OrderItem, OrderItemDTOResponse>().ForCtorParam("ProductName", opt => opt.MapFrom(src => src.Product.ProductName)).ReverseMap();
+            CreateMap<User, UserDTORequest>().ReverseMap();
+            CreateMap<User, UserDTOResponse>().ReverseMap();
+            CreateMap<User, LogInUserDTO>().ReverseMap();
+            CreateMap<OrderItem, OrderItemDTORequest>().ReverseMap();
+            
         }
         
     }

@@ -28,12 +28,12 @@ namespace web_api.Controllers
 
         // GET api/<OrdersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<OrderDTOGet>> Get(int id)
+        public async Task<ActionResult<OrderDTORequest>> Get(int id)
         {
             Order order = await orderservice.GetOrderById(id);
             if (order != null)
             {
-               OrderDTOGet orderdto= _mapper.Map<OrderDTOGet>(order);
+                OrderDTORequest orderdto = _mapper.Map<OrderDTORequest>(order);
                 return Ok(orderdto);
             }
             return NoContent();
@@ -41,11 +41,12 @@ namespace web_api.Controllers
 
         // POST api/<OrdersController>9
         [HttpPost]
-        public async Task<IActionResult> Post([FromBody] OrderDTOCreate orderdto)
+        public async Task<ActionResult<OrderDTOResponse>> Post([FromBody] OrderDTORequest orderDTORequest)
         {
-            Order order=_mapper.Map<Order>(orderdto);
+            Order order=_mapper.Map<Order>(orderDTORequest);
              Order neworder= await orderservice.AddOrder(order);
-            OrderDTOGet orderdtoget= _mapper.Map<OrderDTOGet>(neworder);
+            OrderDTOResponse orderdtoget = _mapper.Map<Order, OrderDTOResponse>(neworder);
+            //OrderDTOResponse orderdtoget = _mapper.Map<OrderDTOResponse>(neworder);
             if (orderdtoget == null)
             {
                 return BadRequest("Invalid order data");
@@ -53,20 +54,12 @@ namespace web_api.Controllers
 
 
 
-            return CreatedAtAction(nameof(Get), new { id = orderdtoget.UserId }, orderdtoget);
+            return CreatedAtAction(nameof(Get), new { id = orderdtoget.Id }, orderdtoget);
 
         }
 
-        // PUT api/<OrdersController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
+       
 
-        // DELETE api/<OrdersController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+      
     }
 }

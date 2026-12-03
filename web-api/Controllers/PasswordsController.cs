@@ -18,19 +18,7 @@ namespace web_api.Controllers
             _mapper = mapper;
             this.passwordservice = userservice;
         }
-        // GET: api/<PasswordsController>
-        [HttpGet]
-        public IEnumerable<string> Get()
-        {
-            return new string[] { "value1", "value2" };
-        }
-
-        // GET api/<PasswordsController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
-        {
-            return "value";
-        }
+      
 
         // POST api/<PasswordsController>
         [HttpPost ("password")]
@@ -41,16 +29,6 @@ namespace web_api.Controllers
             return Ok(result);
         }
 
-        // PUT api/<PasswordsController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<PasswordsController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
+        
     }
 }

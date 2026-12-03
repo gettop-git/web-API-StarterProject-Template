@@ -17,5 +17,9 @@ namespace Services
         {
             return await repo.GetAllProducts(name, minPrice, maxPrice, desc, categoriesId, position, skip);
         }
+        public async Task<Product> GetProduct(int id)
+        {
+            return await repo.GetProduct(id);
+        }
     }
 }

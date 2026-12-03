@@ -45,7 +45,7 @@ public partial class MyStorDBContext : DbContext
         modelBuilder.Entity<Order>(entity =>
         {
             entity.Property(e => e.Date).HasColumnType("datetime");
-            entity.Property(e => e.Sum).HasColumnType("money");
+            entity.Property(e => e.TotalSum).HasColumnType("money");
             entity.Property(e => e.UserId).HasColumnName("User_Id");
 
             entity.HasOne(d => d.User).WithMany(p => p.Orders)

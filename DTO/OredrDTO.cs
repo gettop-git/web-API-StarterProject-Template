@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DTO
 {
-    public record OrderDTOGet( DateTime date, int UserId, ICollection<OrderItemsDTO> OrderItems);
-    public record OrderItemsDTO(string PrudoctName, int Qentity);
-    public record OrderDTOCreate(ICollection<OrderItemsDTO> OrderItems, int UserId);
+  
+    public record OrderDTOResponse(int Id, int UserId, DateTime Date, decimal TotalSum, ICollection<OrderItemDTOResponse> OrderItems);
+    public record OrderDTORequest(int? UserId, DateTime Date, decimal TotalSum, ICollection<OrderItemDTORequest> OrderItems);
 }

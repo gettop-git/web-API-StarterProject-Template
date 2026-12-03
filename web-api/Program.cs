@@ -29,7 +29,7 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 
-if (app.Environment.IsEnvironment("School")|| app.Environment.IsDevelopment())
+if (app.Environment.IsEnvironment("school")|| app.Environment.IsDevelopment()|| app.Environment.IsEnvironment("home"))
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
