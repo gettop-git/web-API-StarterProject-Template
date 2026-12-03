@@ -33,6 +33,7 @@ namespace Services
             User userI = await repo.UpdateUserById(id, user);
             return userI;
         }
+        //Where does the minimum score come from? The assignment asks to read the threshold from the configuration with IConfiguration, not to write a number in the code
         public int CheckPassword(string password)
         {
             var res = Zxcvbn.Core.EvaluatePassword(password);

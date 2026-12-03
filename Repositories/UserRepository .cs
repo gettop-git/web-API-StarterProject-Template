@@ -4,6 +4,7 @@ using System.Text.Json;
 
 namespace Repositories
 {
+    //The file name has a space before .cs: files are named after their type, so UserRepository.cs
     public class UserRepository : IUserRepository
     {
         MyStorDBContext _context;
