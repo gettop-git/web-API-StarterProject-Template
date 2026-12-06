@@ -100,6 +100,7 @@ namespace web_api.Controllers
         public async Task<ActionResult<UserDTOResponse>> Put(int id, [FromBody] UserDTORequest user)
         {
             int score = userservice.CheckPassword(user.Password);
+            //The assignment asks to keep the password strength parameter in appsettings and read it with IConfiguration, not to write it in the code
             if (score < 3)
                 return BadRequest("הסיסמה חלשה מדי");
             User UserTo = _mapper.Map<User>(user);
