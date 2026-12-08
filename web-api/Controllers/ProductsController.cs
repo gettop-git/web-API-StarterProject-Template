@@ -34,13 +34,13 @@ namespace web_api.Controllers
 
         // GET api/<ProductsController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Product>> Get(int id)
+        public async Task<ActionResult<ProductDTO>> Get(int id)
         {
             Product product = await productsservice.GetProduct(id);
             if (product == null)
                 return NotFound();
             ProductDTO productDTO = _mapper.Map<Product, ProductDTO>(product);
-            return Ok(product);
+            return Ok(productDTO);
         }
 
         

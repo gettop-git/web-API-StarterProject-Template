@@ -20,7 +20,7 @@ namespace web_api
             CreateMap<OrderItem, OrderItemDTOResponse>().ForCtorParam("ProductName", opt => opt.MapFrom(src => src.Product.ProductName)).ReverseMap();
             CreateMap<User, UserDTORequest>().ReverseMap();
             CreateMap<User, UserDTOResponse>().ReverseMap();
-            CreateMap<User, LogInUserDTO>().ReverseMap();
+            CreateMap<LogInUserDTO, Userin>();
             CreateMap<OrderItem, OrderItemDTORequest>().ReverseMap();
             
         }

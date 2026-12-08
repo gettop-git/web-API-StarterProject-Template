@@ -73,8 +73,9 @@ namespace web_api.Controllers
 
         //POST api/<Users>/login
         [HttpPost("login")]
-        public async Task<ActionResult<LogInUserDTO>> Login([FromBody] Userin userin)
-        { 
+        public async Task<ActionResult<UserDTOResponse>> Login([FromBody] LogInUserDTO logInUser)
+        {
+            Userin userin = _mapper.Map<Userin>(logInUser);
             User inUser= await userservice.UserLogIn(userin);
           
             if(inUser == null)
@@ -82,7 +83,7 @@ namespace web_api.Controllers
                 return NoContent();
             }
             logger.LogInformation("user succesfully login");
-            LogInUserDTO newUser = _mapper.Map<LogInUserDTO>(inUser);
+            UserDTOResponse newUser = _mapper.Map<UserDTOResponse>(inUser);
             return Ok(newUser);
 
 
@@ -100,7 +101,7 @@ namespace web_api.Controllers
         public async Task<ActionResult<UserDTOResponse>> Put(int id, [FromBody] UserDTORequest user)
         {
             int score = userservice.CheckPassword(user.Password);
-            if (score < 3)
+            if (score < configuration.GetValue<int>("password", 3))
                 return BadRequest("הסיסמה חלשה מדי");
             User UserTo = _mapper.Map<User>(user);
             User updateUser= await userservice.UpdateUserById(id,UserTo);

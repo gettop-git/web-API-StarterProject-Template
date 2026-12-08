@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mystordb": {
+      "command": "cmd",
+      "args": [
+        "/c", "dab", "start",
+        "--mcp-stdio", "role:anonymous",
+        "--config", "E:/API/web-api/dab-config.json",
+        "--LogLevel", "error"
+      ]
+    }
+  }
+}

@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         document.querySelector(".firstnameup").value = cUser.firstName
         document.querySelector(".lastnameup").value = cUser.lastName
-        document.querySelector(".passwordup").value = cUser.password
         document.querySelector(".emailup").value = cUser.email
         updateBtn.addEventListener("click", UpdateUser);
     }

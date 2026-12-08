@@ -29,7 +29,10 @@ namespace Repositories
         }
         public async Task<User> FindUserByNameAndPassword(Userin userin)
         {
-            return await _context.Users.Where(user => user.Email == userin.Email && user.Password == userin.Password).FirstOrDefaultAsync();
+            User user = await _context.Users.FirstOrDefaultAsync(user => user.Email == userin.Email);
+            if (user == null || user.Password != userin.Password)
+                return null;
+            return user;
         }
 
         public async Task<User> UpdateUserById(int id, User user)
@@ -38,6 +41,11 @@ namespace Repositories
             _context.Users.Update(user);
             await _context.SaveChangesAsync();
             return user;
+        }
+
+        public async Task<bool> UserExists(int id)
+        {
+            return await _context.Users.AnyAsync(user => user.Id == id);
         }
 
     }

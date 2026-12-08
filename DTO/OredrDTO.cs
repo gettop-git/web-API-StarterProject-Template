@@ -6,5 +6,5 @@ namespace DTO
 {
   
     public record OrderDTOResponse(int Id, int UserId, DateTime Date, decimal TotalSum, ICollection<OrderItemDTOResponse> OrderItems);
-    public record OrderDTORequest(int? UserId, DateTime Date, decimal TotalSum, ICollection<OrderItemDTORequest> OrderItems);
+    public record OrderDTORequest(int UserId, DateTime Date, decimal TotalSum, ICollection<OrderItemDTORequest> OrderItems);
 }

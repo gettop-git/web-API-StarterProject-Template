@@ -9,5 +9,6 @@ namespace Repositories
         Task<User> GetUserById(int id);
         Task<User> UpdateUserById(int id, User user);
         Task<User> FindUserByNameAndPassword(Userin userin);
+        Task<bool> UserExists(int id);
     }
 }

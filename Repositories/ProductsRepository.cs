@@ -21,18 +21,25 @@ namespace Repositories
 
           
 
-            return await _context.Products.Where(product =>
+            return await _context.Products.Include(product => product.Category).Where(product =>
                         (desc == null ? (true) : (product.Description.Contains(desc)))
                         && (name == null ? (true) : (product.ProductName.Contains(name)))
                   && ((minPrice == null) ? (true) : (product.Price >= minPrice))
                  && ((maxPrice == null) ? (true) : (product.Price <= maxPrice))
-                 && ((categoriesId.Length == 0) ? (true) : (categoriesId.Contains(product.CategoryId))))
+                 && ((categoriesId == null || categoriesId.Length == 0) ? (true) : (categoriesId.Contains(product.CategoryId))))
                 .OrderBy(product => product.Price).ToListAsync();
         }
         public async Task<Product> GetProduct(int id)
         {
             Product product = await _context.Products.Include(product => product.Category).Where(p => p.Id == id).FirstOrDefaultAsync();
             return product;
+        }
+
+        public async Task<bool> AllProductsExist(IEnumerable<int> productIds)
+        {
+            List<int> distinctIds = productIds.Distinct().ToList();
+            int existingCount = await _context.Products.CountAsync(product => distinctIds.Contains(product.Id));
+            return existingCount == distinctIds.Count;
         }
     }
 }

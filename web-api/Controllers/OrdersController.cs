@@ -28,12 +28,12 @@ namespace web_api.Controllers
 
         // GET api/<OrdersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<OrderDTORequest>> Get(int id)
+        public async Task<ActionResult<OrderDTOResponse>> Get(int id)
         {
             Order order = await orderservice.GetOrderById(id);
             if (order != null)
             {
-                OrderDTORequest orderdto = _mapper.Map<OrderDTORequest>(order);
+                OrderDTOResponse orderdto = _mapper.Map<OrderDTOResponse>(order);
                 return Ok(orderdto);
             }
             return NoContent();
