@@ -24,5 +24,18 @@
       "Bash(rm -rf *)",
       "PowerShell(Remove-Item * -Recurse *)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/confirm-test-edit.ps1\""
+          }
+        ]
+      }
+    ]
   }
 }
