@@ -4,10 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-The solution file is `web-api.slnx` (.NET 10). There is no test project.
+The solution file is `web-api.slnx` (.NET 10). Tests live in `web-api.Tests` (xUnit + Moq).
 
 ```bash
 dotnet build web-api.slnx
+dotnet test web-api.slnx                                                          # all tests
+dotnet test web-api.slnx --filter "FullyQualifiedName~web_api.Tests.Unit"         # unit tests only, no database
+dotnet test web-api.slnx --filter "FullyQualifiedName~web_api.Tests.Integration"  # integration tests only
 dotnet run --project web-api                                   # uses launchSettings "http" profile (Development)
 dotnet run --project web-api --environment home                # local SQL Server (localhost)
 dotnet run --project web-api --environment school              # school server (srv2\pupils)
@@ -21,9 +24,19 @@ Swagger UI is served at `/swagger` (OpenAPI doc at `/openapi/v1.json`) when the 
 - `password` in `appsettings.json` is the minimum zxcvbn score (0–4) required by `UsersController.Post`. `UsersController.Put` hardcodes `3` instead of reading the setting.
 - NLog (`web-api/nlog.config`) writes JSON logs to `c:\tmp\logger-${shortdate}.txt` and also has a Mail target.
 
+## Tests
+
+- `Unit/` tests controllers and services with Moq mocks and needs no database. `Helpers/TestMapper.cs` builds the real AutoMapper profile for them.
+- `Integration/` runs against a real local SQL Server: `DatabaseFixture` creates `MyStorDB_Tests` on `localhost` with `EnsureCreated()` and deletes it at the end, so these tests need SQL Server running locally.
+- To write, run or fix tests, use the `csharp-xunit` skill (`.claude/skills/csharp-xunit/SKILL.md`).
+
 ## Coding rules
 
 The coding rules (approval before changes, REST, clean code) are in `.claude/rules/coding-rules.md`.
+
+## Hooks
+
+`.claude/settings.json` registers a PreToolUse hook on Edit/Write/MultiEdit that runs `.claude/hooks/confirm-test-edit.ps1`. When the target is an existing `.cs` file under `web-api.Tests` (excluding `bin`/`obj`), it returns `ask`, so the user must approve every change to an existing test. Creating a new test file is not blocked.
 
 ## Architecture
 
@@ -38,8 +51,22 @@ web-api (controllers, AutoMapper profile, static frontend)
 ```
 
 - **Entities + DbContext are scaffolded** with EF Core Power Tools (`Entities/efpt.config.json`, fluent API only). There are no migrations: the database schema comes first. If the schema changes, re-scaffold rather than hand-editing `MyStorDBContext.OnModelCreating`.
-- **DI registration is manual**: every new repository/service pair needs `AddTransient<IX, X>()` lines in `web-api/Program.cs`.
 - **DTO mapping**: controllers take and return DTO records and map them to and from entities with AutoMapper, using the single profile in `web-api/Mapper.cs`. DTOs are positional records, so derived fields use `ForCtorParam` (e.g. `ProductDTO.CategoryName` from `Product.Category.CategoryName`). Add a `CreateMap` there for every new DTO. Most DTOs come as `XDTORequest` (input, no Id) / `XDTOResponse` (output) pairs.
-- Services are currently thin pass-throughs to repositories. `UserService.CheckPassword` is the exception: it scores passwords with zxcvbn.
+- Services are mostly thin pass-throughs to repositories. Exceptions: `UserService.CheckPassword` scores passwords with zxcvbn, and `OrderService.AddOrder` validates the order (it has items, the user exists, all products exist) before saving it.
 - Login (`POST api/users/login`) binds `Entities.Userin` directly rather than a DTO. Passwords are stored and compared in plain text.
 - `web-api/wwwroot/` is a plain HTML/JS frontend (Home.html, home2.html) served by `UseStaticFiles`. It calls `api/users`, `api/users/login` and `api/passwords/password`.
+
+### Dependency injection
+
+- Registration is manual in `web-api/Program.cs`: every new repository/service pair needs `AddTransient<IX, X>()` lines.
+- Lifetimes: repositories and services are Transient; `MyStorDBContext` is registered with `AddDbContext`, so it is Scoped (one per HTTP request).
+- AutoMapper is registered with `AddAutoMapper(...)` and injected as `IMapper`. `IConfiguration` and `ILogger<T>` (NLog) come from the framework.
+- Inject dependencies through the constructor, typed by interface, never by concrete class (this is what lets unit tests replace them with Moq mocks).
+- Dependencies flow one way: controllers → services → repositories → `MyStorDBContext`. A controller never uses a repository or the DbContext directly.
+
+### Async/await
+
+- Every database call is async end to end: controller action (`async Task<ActionResult<T>>`) → service (`async Task<T>`) → repository (`async Task<T>`) → EF Core async method (`ToListAsync`, `FirstOrDefaultAsync`, `SaveChangesAsync`, ...).
+- Always `await`; never block with `.Result` or `.Wait()`, and never use the sync EF methods (`ToList`, `SaveChanges`).
+- Method names do not take an `Async` suffix (`GetUserById`, not `GetUserByIdAsync`).
+- Synchronous methods are only for work with no I/O, such as `UserService.CheckPassword`.
