@@ -18,7 +18,7 @@ namespace Repositories
         {
             await _context.Orders.AddAsync(order);
             await _context.SaveChangesAsync();
-            return order;
+            return await GetOrderById(order.Id);
         }
 
         public async Task<Order> GetOrderById(int id)

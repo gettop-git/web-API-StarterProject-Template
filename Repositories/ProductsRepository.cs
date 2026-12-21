@@ -35,11 +35,11 @@ namespace Repositories
             return product;
         }
 
-        public async Task<bool> AllProductsExist(IEnumerable<int> productIds)
+        public async Task<Dictionary<int, decimal>> GetProductPrices(IEnumerable<int> productIds)
         {
-            List<int> distinctIds = productIds.Distinct().ToList();
-            int existingCount = await _context.Products.CountAsync(product => distinctIds.Contains(product.Id));
-            return existingCount == distinctIds.Count;
+            return await _context.Products
+                .Where(product => productIds.Contains(product.Id))
+                .ToDictionaryAsync(product => product.Id, product => product.Price);
         }
     }
 }

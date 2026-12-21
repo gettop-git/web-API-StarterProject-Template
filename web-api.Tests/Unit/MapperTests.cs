@@ -107,15 +107,15 @@ public class MapperTests
     {
         var request = new OrderDTORequest(1, new DateTime(2026, 12, 6), 75m, new List<OrderItemDTORequest>
         {
-            new(ProductId: 4, Quentity: 2),
-            new(ProductId: 5, Quentity: 1)
+            new(ProductId: 4, Quantity: 2),
+            new(ProductId: 5, Quantity: 1)
         });
 
         var order = _mapper.Map<Order>(request);
 
         Assert.Collection(order.OrderItems,
-            item => { Assert.Equal(4, item.ProductId); Assert.Equal(2, item.Quentity); },
-            item => { Assert.Equal(5, item.ProductId); Assert.Equal(1, item.Quentity); });
+            item => { Assert.Equal(4, item.ProductId); Assert.Equal(2, item.Quantity); },
+            item => { Assert.Equal(5, item.ProductId); Assert.Equal(1, item.Quantity); });
     }
 
     [Fact]
@@ -170,8 +170,8 @@ public class MapperTests
             TotalSum = 75m,
             OrderItems = new List<OrderItem>
             {
-                new() { ProductId = 4, Quentity = 2, Product = new Product { ProductName = "Ball" } },
-                new() { ProductId = 5, Quentity = 1, Product = new Product { ProductName = "Book" } }
+                new() { ProductId = 4, Quantity = 2, Product = new Product { ProductName = "Ball" } },
+                new() { ProductId = 5, Quantity = 1, Product = new Product { ProductName = "Book" } }
             }
         };
 
@@ -184,7 +184,7 @@ public class MapperTests
     [Fact]
     public void OrderItem_WithoutProduct_ToOrderItemDTOResponse_ProductNameIsNull()
     {
-        var orderItem = new OrderItem { ProductId = 4, Quentity = 2, Product = null };
+        var orderItem = new OrderItem { ProductId = 4, Quantity = 2, Product = null };
 
         var dto = _mapper.Map<OrderItemDTOResponse>(orderItem);
 

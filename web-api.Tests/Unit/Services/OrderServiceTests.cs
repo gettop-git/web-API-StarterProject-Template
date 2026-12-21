@@ -11,6 +11,7 @@ public class OrderServiceTests
 {
     private const int ExistingUserId = 1;
     private const int ExistingProductId = 4;
+    private const int ExistingProductPrice = 100;
 
     private readonly Mock<IOrderRepository> _orderRepository = new();
     private readonly Mock<IUserRepository> _userRepository = new();
@@ -22,16 +23,16 @@ public class OrderServiceTests
         _userRepository.Setup(r => r.UserExists(It.IsAny<int>())).ReturnsAsync(false);
         _userRepository.Setup(r => r.UserExists(ExistingUserId)).ReturnsAsync(true);
         _productsRepository
-            .Setup(r => r.AllProductsExist(It.IsAny<IEnumerable<int>>()))
-            .ReturnsAsync((IEnumerable<int> ids) => ids.All(id => id == ExistingProductId));
+            .Setup(r => r.GetProductPrices(It.IsAny<IEnumerable<int>>()))
+            .ReturnsAsync(new Dictionary<int, decimal> { [ExistingProductId] = ExistingProductPrice });
         _orderService = new OrderService(_orderRepository.Object, _userRepository.Object, _productsRepository.Object);
     }
 
     private static Order CreateOrder(int userId = ExistingUserId, params int[] productIds) => new()
     {
         UserId = userId,
-        TotalSum = 100,
-        OrderItems = productIds.Select(id => new OrderItem { ProductId = id, Quentity = 1 }).ToList()
+        TotalSum = ExistingProductPrice,
+        OrderItems = productIds.Select(id => new OrderItem { ProductId = id, Quantity = 1 }).ToList()
     };
 
     [Fact]
@@ -72,6 +73,32 @@ public class OrderServiceTests
     public async Task AddOrder_UnknownProduct_ReturnsNullAndDoesNotSave()
     {
         var newOrder = CreateOrder(ExistingUserId, ExistingProductId, 999);
+
+        var result = await _orderService.AddOrder(newOrder);
+
+        Assert.Null(result);
+        _orderRepository.Verify(r => r.AddOrder(It.IsAny<Order>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AddOrder_TotalSumDoesNotMatchPrices_ThrowsAndDoesNotSave()
+    {
+        var newOrder = CreateOrder(ExistingUserId, ExistingProductId);
+        newOrder.TotalSum = 1;
+
+        await Assert.ThrowsAsync<OrderTotalMismatchException>(() => _orderService.AddOrder(newOrder));
+
+        _orderRepository.Verify(r => r.AddOrder(It.IsAny<Order>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task AddOrder_NonPositiveQuantity_ReturnsNullAndDoesNotSave(int quantity)
+    {
+        var newOrder = CreateOrder(ExistingUserId, ExistingProductId);
+        newOrder.OrderItems.Single().Quantity = quantity;
+        newOrder.TotalSum = ExistingProductPrice * quantity;
 
         var result = await _orderService.AddOrder(newOrder);
 

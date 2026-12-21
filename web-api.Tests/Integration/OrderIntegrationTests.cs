@@ -51,6 +51,19 @@ public class OrderIntegrationTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Post_WithItems_ReturnsProductNames()
+    {
+        await SeedUserAndProductsAsync();
+
+        var response = await _controller.Post(CreateRequest(_user.Id,
+            new OrderItemDTORequest(_ball.Id, 2), new OrderItemDTORequest(_book.Id, 1)));
+
+        var created = Assert.IsType<CreatedAtActionResult>(response.Result);
+        var dto = Assert.IsType<OrderDTOResponse>(created.Value);
+        Assert.Equal(new[] { "Ball", "Book" }, dto.OrderItems.Select(item => item.ProductName).OrderBy(n => n));
+    }
+
+    [Fact]
     public async Task Post_WithoutItems_ReturnsBadRequestAndDoesNotSave()
     {
         await SeedUserAndProductsAsync();
@@ -92,8 +105,8 @@ public class OrderIntegrationTests : IntegrationTestBase
             TotalSum = 40m,
             OrderItems = new List<OrderItem>
             {
-                new() { ProductId = _ball.Id, Quentity = 2 },
-                new() { ProductId = _book.Id, Quentity = 1 }
+                new() { ProductId = _ball.Id, Quantity = 2 },
+                new() { ProductId = _book.Id, Quantity = 1 }
             }
         };
         await SaveSeedAsync(order);

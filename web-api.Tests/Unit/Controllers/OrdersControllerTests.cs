@@ -27,7 +27,7 @@ public class OrdersControllerTests
         TotalSum = 75m,
         OrderItems = new List<OrderItem>
         {
-            new() { ProductId = 4, Quentity = 2, Product = new Product { ProductName = "Ball" } }
+            new() { ProductId = 4, Quantity = 2, Product = new Product { ProductName = "Ball" } }
         }
     };
 
@@ -78,6 +78,17 @@ public class OrdersControllerTests
 
         _orderService.Verify(s => s.AddOrder(It.Is<Order>(o =>
             o.UserId == 1 && o.OrderItems.Count == 2)), Times.Once);
+    }
+
+    [Fact]
+    public async Task Post_TotalSumMismatch_ReturnsBadRequestWithMessage()
+    {
+        _orderService.Setup(s => s.AddOrder(It.IsAny<Order>())).ThrowsAsync(new OrderTotalMismatchException());
+
+        var response = await _controller.Post(CreateRequest(new OrderItemDTORequest(4, 2)));
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(response.Result);
+        Assert.Equal("The order total does not match the product prices", badRequest.Value);
     }
 
     [Fact]

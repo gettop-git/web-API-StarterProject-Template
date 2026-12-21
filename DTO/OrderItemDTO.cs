@@ -6,7 +6,7 @@ namespace DTO
 {
     
     
-        public record OrderItemDTORequest(int ProductId, int Quentity);
-        public record OrderItemDTOResponse(string ProductName, int Quentity);
+        public record OrderItemDTORequest(int ProductId, int Quantity);
+        public record OrderItemDTOResponse(string ProductName, int Quantity);
     
 }

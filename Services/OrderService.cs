@@ -33,10 +33,22 @@ namespace Services
         {
             if (order.OrderItems.Count == 0 || order.UserId == null)
                 return false;
+            if (order.OrderItems.Any(item => item.Quantity <= 0))
+                return false;
             if (!await _userRepository.UserExists(order.UserId.Value))
                 return false;
-            IEnumerable<int> productIds = order.OrderItems.Select(item => item.ProductId);
-            return await _productsRepository.AllProductsExist(productIds);
+
+            Dictionary<int, decimal> prices = await _productsRepository.GetProductPrices(
+                order.OrderItems.Select(item => item.ProductId));
+            if (order.OrderItems.Any(item => !prices.ContainsKey(item.ProductId)))
+                return false;
+
+            if (order.TotalSum != CalculateTotal(order.OrderItems, prices))
+                throw new OrderTotalMismatchException();
+            return true;
         }
+
+        private static decimal CalculateTotal(IEnumerable<OrderItem> items, Dictionary<int, decimal> prices) =>
+            items.Sum(item => prices[item.ProductId] * item.Quantity);
     }
 }

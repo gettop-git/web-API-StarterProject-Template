@@ -44,7 +44,15 @@ namespace web_api.Controllers
         public async Task<ActionResult<OrderDTOResponse>> Post([FromBody] OrderDTORequest orderDTORequest)
         {
             Order order=_mapper.Map<Order>(orderDTORequest);
-             Order neworder= await orderservice.AddOrder(order);
+            Order neworder;
+            try
+            {
+                neworder = await orderservice.AddOrder(order);
+            }
+            catch (OrderTotalMismatchException exception)
+            {
+                return BadRequest(exception.Message);
+            }
             OrderDTOResponse orderdtoget = _mapper.Map<Order, OrderDTOResponse>(neworder);
             //OrderDTOResponse orderdtoget = _mapper.Map<OrderDTOResponse>(neworder);
             if (orderdtoget == null)
