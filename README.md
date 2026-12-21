@@ -203,7 +203,7 @@ Settings are kept in `appsettings` files, one for each environment:
 | `appsettings.school.json` | Connection string for the school server |
 
 The `Development` environment has no connection string, so run the API with `home` or `school`.
-Logging is configured separately, in `web-api/nlog.config`.
+Logging is configured separately, in `web-api/nlog.config`. The password for sending error emails is not stored in the project: it is read from the `LOGGER_MAIL_PASSWORD` environment variable. Without it, the API runs normally and errors are written only to the log file.
 
 ## Logging, monitoring and security
 
