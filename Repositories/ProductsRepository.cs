@@ -16,6 +16,7 @@ namespace Repositories
             this._context = _context;
 
         }  
+        //The assignment asks the product search to be paged with Skip and Take, and to return the total count with CountAsync: where are they?
         public async Task<IEnumerable<Product>> GetAllProducts(string? name, int? minPrice, int? maxPrice, string? desc, int[]? categoriesId, int position = 1, int skip = 8)
         {
 
